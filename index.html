@@ -114,6 +114,8 @@ body.hideko .ko:not(.show){filter:blur(6px);cursor:pointer;user-select:none}
 .pr .cmp{font-size:18px;margin:6px 0;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 4px}
 .pr .cmp span{padding:1px 5px;border-radius:5px}
 html,body{overflow-x:hidden}
+.opt1{background:#eef0f2;color:#9aa0a6}
+.advice{background:#fff;border:1px solid #f0d9a8;border-radius:10px;padding:8px 10px}.advice summary{cursor:pointer}
 .ok1{background:#d8f3e2;color:#0f6b36}.mid1{background:#ffe8c7;color:#8a4b00}.bad1{background:#fbdcdc;color:#9b1c1c;text-decoration:line-through}
 .sg{color:var(--good)}.sm2{color:var(--warn)}.sb{color:var(--bad)}
 .mission{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
@@ -3139,19 +3141,66 @@ function onlineSpeak(text,rate,done,fail){
 
 /* ================= SPEECH: RECOGNITION ================= */
 var SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-function sylls(s){return plain(s).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);}
+function normSpeech(s){
+  s=plain(s).toLowerCase();
+  s=s.replace(/vaccine|vacxin|vắc xin/g,'vắc xin');
+  var prev;do{prev=s;s=s.replace(/(\d)[.,](\d{3})(?!\d)/g,'$1$2');}while(s!==prev);
+  s=s.replace(/(\d+)[.,](\d+)/g,function(m,a,b){return numVi(+a)+' phẩy '+b.split('').map(function(d){return DG[+d];}).join(' ');});
+  s=s.replace(/(\d)\s*(vnđ|vnd|đồng|đ)(?![\p{L}])/gu,'$1 đồng');
+  s=s.replace(/(\d+)\s*%/g,'$1 phần trăm').replace(/%/g,' phần trăm ');
+  s=s.replace(/(\d+)\s*(kg|kí|ki)(?![\p{L}])/gu,'$1 ký').replace(/(\d+)\s*km(?![\p{L}])/gu,'$1 cây số');
+  s=s.replace(/\d+/g,function(m){return (m.length>=7||(m.charAt(0)==='0'&&m.length>1))?m.split('').map(function(d){return DG[+d];}).join(' '):numVi(+m);});
+  return s;
+}
+function sylls(s){return normSpeech(s).replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(Boolean);}
+var CANON={'ngàn':'nghìn','linh':'lẻ','mốt':'một','tư':'bốn','lăm':'năm','kí':'ký','ki':'ký'};
+var OPTP={'ạ':1,'nhé':1,'nha':1,'à':1,'hả':1,'nhỉ':1};
+function canon(x){return CANON[x]||x;}
+function cmpHtml(T,al){return '<div class="cmp">'+T.map(function(x,i){var c=al.st[i];return '<span class="'+(c==='ok'?'ok1':c==='mid'?'mid1':c==='opt'?'opt1':'bad1')+'">'+esc(x)+'</span>';}).join('')+'</div>';}
+var TONE_TIP={'ngang':'평평하게, 높이를 그대로 유지','huyền':'낮게 시작해서 천천히 내려가기','sắc':'높이, 빠르게 위로 올리기','hỏi':'내려갔다가 살짝 다시 올리기(묻는 느낌)','ngã':'올리다가 목에서 한 번 끊고 다시 올리기','nặng':'낮게, 짧게 툭 끊기'};
+function sylTips(x){
+  var b=base(x).toLowerCase(),o=[];
+  var ini=[['ngh','ng(h) = 받침 ㅇ 소리로 시작해요 ("응"+모음)'],['ng','ng = 받침 ㅇ 소리로 시작해요 ("응"+모음)'],['nh','nh = "냐·녀"처럼 ㄴ에 이 소리를 섞어요'],['tr','tr = 혀를 살짝 말아 "ㅉ"에 가깝게'],['ch','ch = "ㅉ"에 가깝게'],['kh','kh = 목에서 긁는 "ㅋ"(ㅎ이 섞인 소리)'],['ph','ph = 영어 f (윗니로 아랫입술)'],['th','th = 숨을 세게 내는 "ㅌ"'],['gi','gi = 남부 "y", 북부 "z(ㅈ)"'],['qu','qu = "꾸아"처럼 w 소리를 섞어요'],['d','d = 남부 "y", 북부 "z(ㅈ)"'],['r','r = 남부 굴리는 r, 북부 "z(ㅈ)"'],['x','x = 된소리 "ㅆ"'],['s','s = "ㅆ"(북부) / "쉬"에 가깝게(남부)'],['v','v = 윗니를 아랫입술에 대는 v']];
+  if(/^đ/i.test(x))o.push('đ = 강하게 누르는 "ㄷ"');
+  else for(var i=0;i<ini.length;i++){if(b.indexOf(ini[i][0])===0){o.push(ini[i][1]);break;}}
+  var lo=x.toLowerCase().normalize('NFD').replace(/[̣̀́̃̉]/g,'').normalize('NFC');
+  if(/ư/.test(lo))o.push('ư = 입을 옆으로 펴고 "으"');
+  else if(/ơ/.test(lo))o.push('ơ = "어"');
+  else if(/ô/.test(lo))o.push('ô = 입을 동그랗게 오므린 "오"');
+  else if(/ă/.test(lo))o.push('ă = 짧게 끊는 "아"');
+  else if(/â/.test(lo))o.push('â = 짧게 끊는 "어"');
+  else if(/ê/.test(lo))o.push('ê = "에"');
+  if(/(ch|c|t|p)$/.test(b))o.push('끝소리 -'+b.match(/(ch|c|t|p)$/)[1]+' = 받침처럼 막고 터뜨리지 않아요');
+  else if(/ng$/.test(b))o.push('끝소리 -ng = 받침 "ㅇ"');
+  else if(/nh$/.test(b))o.push('끝소리 -nh = "잉"에 가까운 받침 ㅇ');
+  return o.slice(0,2);
+}
+function adviceHtml(T,al){
+  var seen={},items=[];
+  T.forEach(function(x,i){var c=al.st[i];if((c!=='mid'&&c!=='bad')||seen[x]||!/[a-zà-ỹđ]/i.test(x))return;seen[x]=1;
+    var t=toneOf(x),h=al.hm&&al.hm[i]!=null&&al.H?al.H[al.hm[i]]:null,lines=[];
+    if(c==='bad'&&al.H){var p=-1,q=al.H.length;for(var a=i-1;a>=0;a--)if(al.hm[a]!=null){p=al.hm[a];break;}for(var z=i+1;z<T.length;z++)if(al.hm[z]!=null){q=al.hm[z];break;}
+      var gap=al.H.slice(p+1,q),tg=T.slice(0,T.length).filter(function(_,k){return k>i-1&&k<T.length&&al.hm[k]==null&&(function(){for(var y=k;y>i;y--)if(al.hm[y]!=null)return false;return true;})();});
+      if(gap.length&&gap.length<=2&&tg.length<=2)lines.push('👂 <b>'+esc(gap.join(' '))+'</b>(으)로 들렸어요'+(/^đ/.test(gap[0])&&/^d/.test(x)?' → d를 ㄷ(đ)처럼 발음했어요':''));}
+    if(c==='mid'&&h){lines.push('🎵 <b>'+esc(h)+'</b>(으)로 들렸어요 → 성조가 달라요. <b>'+esc(x)+'</b>는 <b>'+t+'</b>: '+TONE_TIP[t]);}
+    else{lines.push('🎵 성조 '+t+': '+TONE_TIP[t]);sylTips(x).forEach(function(tp){lines.push('👄 '+esc(tp));});}
+    items.push('<li><div class="row"><b style="font-size:17px">'+esc(x)+'</b><button class="btn sm" data-say="'+esc(x)+'">🔊</button><button class="btn sm" data-say="'+esc(x)+'" data-rate="0.5">🐢</button>'+(c==='bad'?'<span class="sub">인식 안 됨</span>':'<span class="sub">성조 확인</span>')+'</div><div class="sub">'+lines.join('<br>')+'</div></li>');
+  });
+  if(!items.length)return '';
+  return '<details class="advice mt" open><summary><b>🔧 발음 조언 ('+items.length+')</b></summary><ul class="exs">'+items.slice(0,5).join('')+'</ul>'+(items.length>5?'<div class="sub">… 나머지는 위 단어부터 고친 뒤 다시 해 보세요.</div>':'')+'<div class="sub">💡 단어 하나씩 끊지 말고, 🔊로 들은 직후 문장 전체를 같은 리듬으로 따라 말하면 인식이 잘 돼요.</div></details>';
+}
 function base(s){return s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');}
 function align(T,H){
   var n=T.length,m=H.length,dp=[],i,j;
-  function sc(a,b){return a===b?1:(base(a)===base(b)?0.5:0);}
+  function sc(a,b){a=canon(a);b=canon(b);return a===b?1:(base(a)===base(b)?0.5:0);}
   for(i=0;i<=n;i++)dp.push(new Array(m+1).fill(0));
   for(i=1;i<=n;i++)for(j=1;j<=m;j++){var s=sc(T[i-1],H[j-1]);dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1],s>0?dp[i-1][j-1]+s:0);}
-  var st=new Array(n).fill('bad');i=n;j=m;
+  var st=new Array(n).fill('bad'),hm=new Array(n).fill(null);i=n;j=m;
   while(i>0&&j>0){var s2=sc(T[i-1],H[j-1]);
-    if(s2>0&&dp[i][j]===dp[i-1][j-1]+s2){st[i-1]=s2===1?'ok':'mid';i--;j--;}
+    if(s2>0&&dp[i][j]===dp[i-1][j-1]+s2){st[i-1]=s2===1?'ok':'mid';hm[i-1]=j-1;i--;j--;}
     else if(dp[i][j]===dp[i-1][j])i--;else j--;}
-  var tot=st.reduce(function(a,x){return a+(x==='ok'?1:x==='mid'?.5:0);},0);
-  return {st:st,score:n?Math.round(tot/n*100):0};
+  var den=0,tot=0;st.forEach(function(x,k){if(x==='bad'&&OPTP[T[k]]){st[k]='opt';return;}den++;tot+=x==='ok'?1:x==='mid'?.5:0;});
+  return {st:st,score:den?Math.round(tot/den*100):0,hm:hm,H:H};
 }
 function frameHelp(){return inFrame()?' <button class="btn sm" data-act="popout">↗ 새 창에서 열기</button>':'';}
 var activeRec=null;
@@ -3188,8 +3237,8 @@ function pronCheck(text,box,btn,id){
       var cls=best.score>=85?'sg':best.score>=60?'sm2':'sb';
       var cmt=best.score>=85?'훌륭해요! 원어민이 알아듣는 수준이에요 👍':best.score>=60?'좋아요! 주황색 부분의 성조를 다시 들어 보세요.':'천천히 듣고 한 표현씩 따라 해 보세요.';
       box.innerHTML='<div class="pr"><span class="score '+cls+'">'+best.score+'점</span> <span class="sub">'+cmt+'</span>'+
-        '<div class="cmp">'+T.map(function(s,i){return '<span class="'+(best.st[i]==='ok'?'ok1':best.st[i]==='mid'?'mid1':'bad1')+'">'+esc(s)+'</span>';}).join('')+'</div>'+
-        '<div class="sub">인식된 말: “'+esc(heard)+'”</div><div class="sub">🟩 정확 · 🟧 성조·발음 확인 · 🟥 인식 안 됨</div></div>';
+        cmpHtml(T,best)+
+        '<div class="sub">인식된 말: “'+esc(heard)+'”</div><div class="sub">🟩 정확 · 🟧 성조 확인 · 🟥 인식 안 됨 · 회색 = 생략해도 되는 어미(ạ·nhé 등)</div>'+adviceHtml(T,best)+'</div>';
     }else if(!got){status('');box.innerHTML='<div class="pr">인식된 말이 없어요. 다시 시도해 보세요.</div>';}
   };
   try{r.start();}catch(e){activeRec=null;btn.classList.remove('on');btn.innerHTML='🎤 발음 체크';status('');box.innerHTML='<div class="pr">음성 인식을 시작할 수 없어요.'+frameHelp()+'</div>';}
@@ -3336,7 +3385,7 @@ document.addEventListener('click',function(e){
   var rv0=e.target.closest('[data-reveal]');if(rv0){var rp=rv0.closest('.reply');if(rp){rp.classList.add('show');var sx=SENT[rp.dataset.id];if(sx)speak(sx.vi);}return;}
   var ko=e.target.closest('.ko');if(ko&&document.body.classList.contains('hideko')){ko.classList.toggle('show');return;}
   var gd=e.target.closest('[data-goday]');if(gd&&!e.target.closest('#sheet')){e.preventDefault();viewDay=+gd.dataset.goday;go('today');return;}
-  var sy=e.target.closest('[data-say]');if(sy&&!e.target.closest('#sheet')){speak(sy.dataset.say);return;}
+  var sy=e.target.closest('[data-say]');if(sy&&!e.target.closest('#sheet')){speak(sy.dataset.say,sy.dataset.rate?+sy.dataset.rate:undefined);return;}
   var b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='popout'){popout();return;}
   var box=b.closest('.sent');if(!box)return;
@@ -3594,7 +3643,7 @@ function bindDrill(n){
           '<div class="sub mt">모범 답변: '+esc(plain(DR.target))+' <button class="btn sm" data-say="'+esc(plain(DR.target))+'">🔊</button></div></div>';
       }else{var T=sylls(DR.target),best2=null,bt2='';alts.forEach(function(t){var al=align(T,sylls(t));if(!best2||al.score>best2.score){best2=al;bt2=t;}});
         logDrill(n,best2.score);trackTones(T,best2.st);
-        box.innerHTML='<div class="pr"><span class="score '+(best2.score>=85?'sg':best2.score>=60?'sm2':'sb')+'">'+best2.score+'점</span><div class="cmp">'+T.map(function(s,i){return '<span class="'+(best2.st[i]==='ok'?'ok1':best2.st[i]==='mid'?'mid1':'bad1')+'">'+esc(s)+'</span>';}).join('')+'</div><div class="sub">인식된 말: “'+esc(bt2)+'”</div></div>';}
+        box.innerHTML='<div class="pr"><span class="score '+(best2.score>=85?'sg':best2.score>=60?'sm2':'sb')+'">'+best2.score+'점</span>'+cmpHtml(T,best2)+'<div class="sub">인식된 말: “'+esc(bt2)+'”</div>'+adviceHtml(T,best2)+'</div>';}
     });
   };});
 }
@@ -3933,7 +3982,7 @@ function newDict(){
   $('#dHint').onclick=function(){$('#dHintT').textContent='뜻: '+s.ko;};$('#dNew').onclick=newDict;
   function chk(){var T=sylls(s.vi),al=align(T,sylls($('#dIn').value));
     var cls=al.score>=85?'sg':al.score>=60?'sm2':'sb';
-    $('#dRes').innerHTML='<div class="pr"><span class="score '+cls+'">'+al.score+'점</span><div class="cmp">'+T.map(function(x,i){return '<span class="'+(al.st[i]==='ok'?'ok1':al.st[i]==='mid'?'mid1':'bad1')+'">'+esc(x)+'</span>';}).join('')+'</div><div class="sub">'+esc(s.ko)+' · Day '+s.day+'</div><div class="sub">🟧 = 철자는 맞고 성조 부호가 다름</div></div>';}
+    $('#dRes').innerHTML='<div class="pr"><span class="score '+cls+'">'+al.score+'점</span>'+cmpHtml(T,al)+'<div class="sub">'+esc(s.ko)+' · Day '+s.day+'</div><div class="sub">🟧 = 철자는 맞고 성조 부호가 다름</div></div>';}
   $('#dChk').onclick=chk;$('#dIn').onkeydown=function(e){if(e.key==='Enter')chk();};
   $('#dAns').onclick=function(){$('#dRes').innerHTML='<div class="pr"><div class="vi">'+chips(s.vi)+'</div><div class="sub">'+esc(s.ko)+'</div></div>';};
 }
