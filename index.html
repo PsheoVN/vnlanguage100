@@ -110,8 +110,10 @@ body.hideko .ko:not(.show){filter:blur(6px);cursor:pointer;user-select:none}
 .legend{font-size:12.5px;color:var(--muted)}
 .pr{margin-top:8px;background:#f7f7f9;border-radius:10px;padding:10px;font-size:14px}
 .pr .score{font-size:22px;font-weight:900}
-.pr .cmp{font-size:18px;margin:4px 0;line-height:1.8}
-.pr .cmp span{padding:1px 3px;border-radius:4px;margin-right:3px}
+.pr{overflow-wrap:anywhere}
+.pr .cmp{font-size:18px;margin:6px 0;line-height:1.5;display:flex;flex-wrap:wrap;gap:4px 4px}
+.pr .cmp span{padding:1px 5px;border-radius:5px}
+html,body{overflow-x:hidden}
 .ok1{background:#d8f3e2;color:#0f6b36}.mid1{background:#ffe8c7;color:#8a4b00}.bad1{background:#fbdcdc;color:#9b1c1c;text-decoration:line-through}
 .sg{color:var(--good)}.sm2{color:var(--warn)}.sb{color:var(--bad)}
 .mission{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
