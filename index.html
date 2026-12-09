@@ -376,6 +376,29 @@ body.onhome .sub.c{color:#5d4a12}
 .pigSpace{height:min(48vw,260px)}
 .hero{position:relative}
 .hGear{position:absolute;right:6px;top:calc(10px + env(safe-area-inset-top));border:0;background:rgba(255,255,255,.75);border-radius:99px;width:40px;height:40px;font-size:20px;box-shadow:var(--sh)}
+/* ===== 메뉴 v2: 선 아이콘 + 알약형 ===== */
+nav.tabs{display:flex;gap:4px;margin:10px auto 12px;max-width:640px;padding:4px;background:rgba(255,255,255,.5);border:1px solid rgba(59,42,5,.08);border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+nav.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:7px 8px;border:0;border-radius:99px;background:transparent;color:#6b5420;font-size:14px;font-weight:700;border-bottom:0;transition:background .15s,color .15s}
+nav.tabs button .ic{display:inline-flex;font-size:0;line-height:0}
+nav.tabs button svg{width:19px;height:19px}
+nav.tabs button:hover{background:rgba(255,255,255,.6)}
+nav.tabs button.on{background:#3b2a05;color:#ffd84d;box-shadow:0 2px 6px rgba(59,42,5,.25)}
+body.mode-test nav.tabs{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.2)}
+body.mode-test nav.tabs button{color:rgba(255,255,255,.85)}
+body.mode-test nav.tabs button.on{background:#fff;color:#c21a33}
+@media (max-width:640px){
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;border-radius:18px 18px 0 0;background:rgba(255,253,245,.97);border:0;border-top:1px solid #f0e2b8;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(120,90,0,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  nav.tabs button{flex-direction:column;gap:3px;padding:2px 0;border-radius:12px;color:#8a7a55;font-size:11px;font-weight:600;background:transparent}
+  nav.tabs button .ic{padding:4px 14px;border-radius:99px;transition:background .15s}
+  nav.tabs button svg{width:21px;height:21px}
+  nav.tabs button.on{background:transparent;color:#3b2a05;box-shadow:none;font-weight:800}
+  nav.tabs button.on .ic{background:#ffd84d;color:#3b2a05}
+  body.mode-test nav.tabs{background:rgba(255,250,250,.97);border-top-color:#f6d2d2}
+  body.mode-test nav.tabs button{color:#9a7f84}
+  body.mode-test nav.tabs button.on{background:transparent;color:#b4233a}
+  body.mode-test nav.tabs button.on .ic{background:#ffd7dc;color:#b4233a}
+}
+
 </style>
 </head>
 <body>
@@ -383,16 +406,16 @@ body.onhome .sub.c{color:#5d4a12}
   <header class="top">
     <div class="brand">
       <h1 id="brandH"><span class="star">★</span> ToitenlaHeo</h1>
-      <button class="hbtn" id="camBtn" title="사진 속 베트남어 번역">📷 사진 번역</button>
+      <button class="hbtn" id="camBtn" title="사진 속 베트남어 번역"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:4px"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>사진 번역</button>
       <span class="dayPill" id="dayPill">Day -</span>
     </div>
     <nav class="tabs" id="tabs">
-      <button data-tab="home"><span class="ic">🏠</span>홈</button>
-      <button data-tab="today" class="on"><span class="ic">📅</span>오늘</button>
-      <button data-tab="test"><span class="ic">📝</span>테스트</button>
-      <button data-tab="history"><span class="ic">📊</span>기록</button>
-      <button data-tab="guide"><span class="ic">📚</span>자료</button>
-      <button data-tab="more"><span class="ic">⚙️</span>설정</button>
+      <button data-tab="home"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span><span class="tl">홈</span></button>
+      <button data-tab="today" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="m9 15 2 2 4-4"/></svg></span><span class="tl">오늘</span></button>
+      <button data-tab="test"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 10h7M8.5 14h4"/><path d="m13.5 17 1.5 1.5 3-3"/></svg></span><span class="tl">테스트</span></button>
+      <button data-tab="history"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg></span><span class="tl">기록</span></button>
+      <button data-tab="guide"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/></svg></span><span class="tl">자료</span></button>
+      <button data-tab="more"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="tl">설정</span></button>
     </nav>
   </header>
   <main id="view"><p class="sub" style="padding:20px">불러오는 중…</p></main>
