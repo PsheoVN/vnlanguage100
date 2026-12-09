@@ -1,5 +1,5 @@
 /* ToitenlaHeo 오프라인 저장 (서비스 워커) — 버전은 빌드할 때 자동으로 바뀜 */
-var VERSION='c8e7a7cfcc';
+var VERSION='9cbfa4e086';
 var CACHE='toitenlaheo-'+VERSION;
 var CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','favicon-32.png'];
 self.addEventListener('install',function(e){
