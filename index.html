@@ -4988,7 +4988,7 @@ function speak(text,rate){
     var device=S.engine==='device'||(S.engine==='auto'&&viVoice);
     if(device&&hasSS){deviceSpeak(text,rate,done);return;}
     onlineSpeak(text,rate,done,function(){
-      if(hasSS){if(!viVoice)toast('⚠️ 베트남어 음성이 없어 기본 음성으로 재생해요 (더보기 › 설정 참고)');deviceSpeak(text,rate,done);}
+      if(hasSS){if(!viVoice)toast('⚠️ 베트남어 음성이 없어 기본 음성으로 재생해요 (⚙️ 설정 › 음성 참고)');deviceSpeak(text,rate,done);}
       else{toast('이 브라우저에서는 음성 재생이 안 돼요','err');done();}
     });
   });
@@ -5669,7 +5669,7 @@ function rToday(forceBasic){
   }else{
     h+='<div class="banner">'+(S.done[n]?'📖 완료한 날 다시 보기':'👀 미리보기')+' — Day '+n+' · <a href="#" id="toToday">내 진도(Day '+td+')로 이동</a></div>';
   }
-  if(memOnly)h+='<div class="warnbox">⚠️ 이 화면에서는 브라우저 저장소를 쓸 수 없어 창을 닫으면 기록이 사라져요. 더보기 › 백업 코드를 쓰거나 새 창에서 열어 주세요.'+frameHelp()+'</div>';
+  if(memOnly)h+='<div class="warnbox">⚠️ 이 화면에서는 브라우저 저장소를 쓸 수 없어 창을 닫으면 기록이 사라져요. ⚙️ 설정 › 백업 코드를 쓰거나 새 창에서 열어 주세요.'+frameHelp()+'</div>';
   else if(inFrame()&&n===td)h+='<div class="warnbox">🔗 다른 페이지(구글 사이트 등) 안에서 실행 중이에요. 🎤 발음 체크·⏺ 녹음이 막히면 새 창에서 열어 쓰세요.'+frameHelp()+'</div>';
   [30,60,90].forEach(function(cp){if(doneCount()>=cp&&!S.checks[cp]&&n===td)h+='<div class="warnbox">🎯 <b>Day '+cp+' 실력 점검</b>을 볼 차례예요. <a href="#" data-cp="'+cp+'">지금 보기 ›</a></div>';});
   var cs0=coreSplit(n);
@@ -6144,7 +6144,7 @@ function rHistory(){
     '<div class="stat"><b>'+pa+'</b><span>발음 평균 점수</span></div><div class="stat"><b>'+ta+'</b><span>주간 테스트 평균</span></div><div class="stat"><b>'+S.custom.length+'</b><span>내가 추가한 문장</span></div></div>'+
     growthHtml()+'<h2 class="sec">🗓 100일 달력</h2><div class="sub">초록=완료 · 분홍=권장 진도보다 늦은 미완료 · 빨간 테두리=내 진도 · 누르면 그날로 이동</div><div class="grid100 mt">';
   var rec=recDay();for(var i=1;i<=courseMax();i++){var c=S.done[i]?'done':i<rec?'missed':i>td?'future':'';if(i===td)c+=' today';h+='<button class="'+c+'" data-goday="'+i+'">'+i+'</button>';}
-  h+='</div><h2 class="sec">✅ 완료한 날 ('+done.length+')</h2><div class="card"><ul class="list">'+(done.length?done.map(function(n){return '<li><div class="grow"><b>Day '+n+'</b> <span class="sub">'+S.done[n]+' 완료</span><div class="sub">'+esc(plain(DAYS[n].L.vi))+' / '+esc(plain(DAYS[n].S.vi))+'</div></div><button class="btn sm" data-goday="'+n+'">열기</button></li>';}).join(''):'<li class="sub">아직 없어요.</li>')+'</ul></div>'+
+  h+='</div><h2 class="sec">✅ 완료한 날 ('+done.length+')</h2><div class="card"><ul class="list">'+(done.length?done.map(function(n){return '<li><div class="grow"><b>Day '+n+'</b> <span class="sub">'+S.done[n]+' 완료</span><div class="sub">'+catsIn(n).slice(0,2).map(function(x){return esc(plain(DAYS[n][x.c].vi));}).join(' / ')+'</div></div><button class="btn sm" data-goday="'+n+'">열기</button></li>';}).join(''):'<li class="sub">아직 없어요.</li>')+'</ul></div>'+
     '<h2 class="sec">✍️ 내가 추가한 문장 ('+S.custom.length+')</h2>'+(S.custom.length?'<div class="card C">'+S.custom.slice().reverse().map(function(c){return sentBlock(SENT[c.id],{showDay:1,del:1});}).join('')+'</div>':'<div class="card sub">오늘 탭의 ✍️ 맞춤 문장 추가 또는 📷 사진 번역으로 추가할 수 있어요.</div>')+
     '<h2 class="sec">⭐ 즐겨찾기 문장 ('+S.fav.length+')</h2>'+(S.fav.length?'<div class="card">'+S.fav.map(function(id){return SENT[id]?sentBlock(SENT[id],{showDay:1}):'';}).join('')+'</div>':'<div class="card sub">문장 옆 ☆를 누르면 여기 모여요.</div>')+
     '<h2 class="sec">📝 테스트 기록</h2><div class="card"><ul class="list">';
@@ -6185,9 +6185,11 @@ function rMore(){
     '<h2 class="sec">❓ 사용법</h2><div class="card sub" style="line-height:1.8">'+
     '1) <b>오늘</b> 탭: 내가 고른 영역의 질문+답변을 듣고(🔊) 따라 말하고(🎤) 녹음해 비교(⏺)해요. 🔁 반복 표현부터 보면 쉬워요.<br>'+
     '2) 점선 표현에 마우스를 올리거나 터치 → 뜻·짧은 예문·해석이 바로 보여요. <b>자세히</b>에서 예문을 더 볼 수 있어요.<br>'+
+    '　 <b>🧩 구조</b>를 누르면 문장을 어순대로 끊어 짧은 뜻과 문장 패턴을 보여 줘요 (Day 1~30은 펼쳐져 있어요).<br>'+
     '3) 공부를 마치면 <b>📝 마무리 테스트</b>를 봐요. 70점 이상이면 그날이 완료되고, 오늘 표현은 며칠 뒤 테스트에 복습으로 다시 나와요. 7일마다 <b>주간 테스트</b>가 열려요.<br>'+
     '4) 상단 <b>📷 사진 번역</b>: 사료 포대·견적서·메시지 사진을 올리면 번역과 표현 분리를 해 주고, 오늘 카드로 보낼 수 있어요.<br>'+
     '5) <b>✍️ 맞춤 문장 추가</b>로 현장에서 들은 말을 직접 넣어 공부할 수 있어요.<br>'+
+    '6) 첫 화면 <b>구글로 로그인</b>을 하면 폰·태블릿·PC에서 같은 진도로 이어져요. <b>앱으로 설치</b>를 누르면 홈 화면 아이콘으로 열리고 인터넷이 없어도 공부할 수 있어요.<br>'+
     '🎤 발음 체크는 크롬(안드로이드·PC)·사파리(아이폰·아이패드)에서 잘 돼요. 구글 사이트 안에서 마이크가 막히면 <b>↗ 새 창에서 열기</b>를 쓰세요.</div>';
   var i1=h.indexOf('<!--SET-->'),i2=h.indexOf('<!--G2-->');
   h=mode==='guide'?pageHero('teach','학습 자료','성조·발음, 문장 패턴, 단어장, 로드맵')+h.slice(0,i1)+h.slice(i2):h.slice(i1,i2)+copyright();
